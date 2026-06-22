@@ -6,7 +6,9 @@ from calculation.apps import CALCULATION_RULES
 MODULE_NAME = 'calcrule_social_protection'
 DEFAULT_CFG = {
     'calculate_business_event': 'calcrule_social_protection.calculate',
-    'code_length': 8
+    'code_length': 8,
+    'payroll_bulk_persist_enabled': True,
+    'payroll_bulk_persist_batch_size': 500,
 }
 
 
@@ -24,6 +26,8 @@ class CalcruleSocialProtectionConfig(AppConfig):
 
     calculate_business_event = None
     code_length = None
+    payroll_bulk_persist_enabled = None
+    payroll_bulk_persist_batch_size = None
 
     def ready(self):
         from core.models import ModuleConfiguration

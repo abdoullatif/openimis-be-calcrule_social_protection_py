@@ -1,4 +1,4 @@
-from django.contrib.contenttypes.models import ContentType
+from calcrule_social_protection.conversion_context import ConversionContext
 
 
 class BuilderToBillItemConverter:
@@ -16,7 +16,7 @@ class BuilderToBillItemConverter:
     @classmethod
     def _build_line_fk(cls, bill_line_item, entity):
         bill_line_item["line_id"] = f"{entity.id}"
-        bill_line_item['line_type_id'] = f"{ContentType.objects.get_for_model(entity).id}"
+        bill_line_item["line_type_id"] = f"{ConversionContext.line_content_type_id}"
 
     @classmethod
     def _build_quantity(cls, bill_line_item):

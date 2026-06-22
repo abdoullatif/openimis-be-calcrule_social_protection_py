@@ -1,28 +1,48 @@
 from calcrule_social_protection.converters.builder import BuilderToBenefitConverter
+from calcrule_social_protection.conversion_context import ConversionContext
 from individual.models import GroupIndividual
 
 
 class GroupToBenefitConverter(BuilderToBenefitConverter):
     @classmethod
+    def _resolve_group_representative(cls, group_id):
+        cache = ConversionContext.group_individual_by_group_id
+        if cache is not None and group_id in cache:
+            return cache[group_id]
+
+        representative = (
+            GroupIndividual.objects.filter(
+                group_id=group_id,
+                role=GroupIndividual.Role.HEAD.value,
+                is_deleted=False,
+            )
+            .select_related("individual")
+            .first()
+        )
+        if not representative:
+            representative = (
+                GroupIndividual.objects.filter(
+                    group_id=group_id,
+                    role=GroupIndividual.RecipientType.PRIMARY.value,
+                    is_deleted=False,
+                )
+                .select_related("individual")
+                .first()
+            )
+        if not representative:
+            representative = (
+                GroupIndividual.objects.filter(group_id=group_id, is_deleted=False)
+                .select_related("individual")
+                .first()
+            )
+
+        if cache is not None:
+            cache[group_id] = representative
+        return representative
+
+    @classmethod
     def to_benefit_obj(cls, entity, amount, payment_plan, payment_cycle):
-        group_head = GroupIndividual.objects.filter(
-            group_id=entity.group.id,
-            role=GroupIndividual.Role.HEAD.value,
-            is_deleted=False
-        ).first()
-        if group_head:
-            return super().to_benefit_obj(group_head, amount, payment_plan, payment_cycle)
-        group_primary = GroupIndividual.objects.filter(
-            group_id=entity.group.id,
-            role=GroupIndividual.RecipientType.PRIMARY.value,
-            is_deleted=False
-        ).first()
-        if group_primary:
-            return super().to_benefit_obj(group_primary, amount, payment_plan, payment_cycle)
-        group_head = GroupIndividual.objects.filter(
-            group_id=entity.group.id,
-            is_deleted=False
-        ).first()
+        group_head = cls._resolve_group_representative(entity.group.id)
         return super().to_benefit_obj(group_head, amount, payment_plan, payment_cycle)
 
     @classmethod

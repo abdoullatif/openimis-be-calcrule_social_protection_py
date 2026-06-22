@@ -14,6 +14,17 @@ class GroupBenefitPackageStrategy(BaseBenefitPackageStrategy):
     BENEFICIARY_TYPE = "group"
 
     @classmethod
+    def _enrich_conversion_kwargs(cls, payment_plan, **kwargs):
+        group = kwargs.get("group")
+        return {
+            "entity": group,
+            "converter": GroupToBillConverter,
+            "converter_item": GroupToBillItemConverter,
+            "converter_benefit": GroupToBenefitConverter,
+            **kwargs,
+        }
+
+    @classmethod
     def convert(cls, payment_plan, **kwargs):
         group = kwargs.get('group', None)
         additional_parameters = {

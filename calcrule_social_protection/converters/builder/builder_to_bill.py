@@ -1,6 +1,6 @@
-from django.contrib.contenttypes.models import ContentType
 from invoice.apps import InvoiceConfig
 from invoice.models import Bill
+from calcrule_social_protection.conversion_context import ConversionContext
 from calcrule_social_protection.utils import CodeGenerator
 from calcrule_social_protection.apps import CalcruleSocialProtectionConfig
 
@@ -24,15 +24,18 @@ class BuilderToBillConverter:
     @classmethod
     def _build_subject(cls, bill, entity):
         bill["subject_id"] = f"{entity.id}"
-        bill['subject_type_id'] = f"{ContentType.objects.get_for_model(entity).id}"
+        bill["subject_type_id"] = f"{ConversionContext.entity_content_type_id}"
 
     @classmethod
     def _build_thirdparty(cls, bill, payment_plan):
         bill["thirdparty_id"] = f"{payment_plan.id}"
-        bill['thirdparty_type_id'] = f"{ContentType.objects.get_for_model(payment_plan).id}"
+        bill["thirdparty_type_id"] = f"{ConversionContext.payment_plan_content_type_id}"
 
     @classmethod
     def _build_code(cls, bill):
+        if ConversionContext.defer_code_generation:
+            bill["code"] = "PENDING"
+            return
         code = CodeGenerator.generate_unique_code(
             'invoice',
             'Bill',

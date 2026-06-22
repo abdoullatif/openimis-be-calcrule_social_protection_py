@@ -13,6 +13,17 @@ class IndividualBenefitPackageStrategy(BaseBenefitPackageStrategy):
     BENEFICIARY_TYPE = "beneficiary"
 
     @classmethod
+    def _enrich_conversion_kwargs(cls, payment_plan, **kwargs):
+        beneficiary = kwargs.get("beneficiary")
+        return {
+            "entity": beneficiary,
+            "converter": BeneficiaryToBillConverter,
+            "converter_item": BeneficiaryToBillItemConverter,
+            "converter_benefit": BeneficiaryToBenefitConverter,
+            **kwargs,
+        }
+
+    @classmethod
     def convert(cls, payment_plan, **kwargs):
         beneficiary = kwargs.get('beneficiary', None)
         additional_parameters = {

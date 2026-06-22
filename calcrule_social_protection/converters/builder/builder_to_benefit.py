@@ -1,3 +1,4 @@
+from calcrule_social_protection.conversion_context import ConversionContext
 from calcrule_social_protection.utils import CodeGenerator
 from calcrule_social_protection.apps import CalcruleSocialProtectionConfig
 from payroll.models import BenefitConsumptionStatus
@@ -23,6 +24,9 @@ class BuilderToBenefitConverter:
 
     @classmethod
     def _build_code(cls, benefit):
+        if ConversionContext.defer_code_generation:
+            benefit["code"] = "PENDING"
+            return
         code = CodeGenerator.generate_unique_code(
             'payroll',
             'BenefitConsumption',
