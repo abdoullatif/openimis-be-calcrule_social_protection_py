@@ -205,7 +205,7 @@ class BaseBenefitPackageStrategy(BenefitPackageStrategyInterface):
     def _calculate_payment(cls, beneficiary, advanced_filters_criteria, payment, limit):
         for criterion in advanced_filters_criteria:
             condition = criterion["custom_filter_condition"]
-            calculated_amount = float(criterion["amount"])
+            calculated_amount = float(criterion.get("amount") or 0)
             if cls._beneficiary_matches_condition(beneficiary, condition):
                 payment += calculated_amount
         if limit:
